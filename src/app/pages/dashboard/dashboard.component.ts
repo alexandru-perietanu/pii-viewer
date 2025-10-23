@@ -134,6 +134,9 @@ export class DashboardComponent implements OnInit {
       const matchesTypes = types.size === 0 || this.personHasAllTypes(person, types);
       return matchesName && matchesTypes;
     });
+    // Update stats based on the filtered set
+    this.totalPersons = this.filtered.length;
+    this.updateStats(this.filtered);
   }
 
   private personHasAllTypes(person: Person, selected: Set<string>): boolean {
