@@ -1,27 +1,104 @@
 # PiiViewer
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 15.1.6.
+A simple Angular app to explore detected PII per person, filter by PII types, view aggregate stats, and inspect each person's data sources.
 
-## Development server
+## Components
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+- **`AppComponent`** (`src/app/app.component.ts`)
+  - Root component hosting the router outlet.
+- **`DashboardComponent`** (`src/app/pages/dashboard/`)
+  - List view with search and multi-select PII-type filters.
+  - Displays stats (total persons, total PII items, average data sources/person).
+  - Navigates to person detail.
+- **`PersonDetailComponent`** (`src/app/pages/person-detail/`)
+  - Detail view showing all PII items grouped by type.
+  - Lists data sources grouped by category (documents, databases, emails, chats).
 
-## Code scaffolding
+## Data & Services
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- **`PiiService`** (`src/app/services/pii.service.ts`)
+  - Loads persons from `assets/piis.json` via `HttpClient`.
+  - Caches results in-memory to avoid repeated HTTP requests.
+  - `getPersonById(id)` resolves from the cached list (supports direct navigation by lazy loading when cache is empty).
 
-## Build
+## Utilities (Why some functions were moved)
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+To improve readability, reusability, and unit test coverage, shared logic lives in `src/app/utils/stats.ts`:
 
-## Running unit tests
+- `countPiiItems(pii)` – counts total values across all PII keys.
+- `countDataSources(person)` – sums all data source arrays.
+- `updateStats(list)` – computes total PII items and average data sources/person.
+- `computeAvailableTypes(list)` – collects and sorts unique PII keys for filters.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+These were extracted from `DashboardComponent` to:
+- **Reduce component complexity** and keep it focused on presentation/flow.
+- **Enable isolated unit tests** for data logic.
+- **Promote reuse** if other components need the same calculations.
 
-## Running end-to-end tests
+## Styling
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+- Dashboard styles: `src/app/pages/dashboard/dashboard.component.scss`
+- Person detail styles: `src/app/pages/person-detail/person-detail.component.scss`
 
-## Further help
+## How to Run
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+- Development server:
+```bash
+npm start
+# Open http://localhost:4200
+```
+
+- Production build:
+```bash
+npm run build
+```
+
+## How to Run Unit Tests
+
+Karma + Jasmine are configured by Angular CLI.
+```bash
+npm test
+```
+
+Utility tests live in `src/app/utils/stats.spec.ts` and cover:
+- `countPiiItems`
+- `countDataSources`
+- `updateStats`
+- `computeAvailableTypes`
+
+## Linting and Formatting
+
+ESLint and Prettier are configured:
+- ESLint config: `.eslintrc.json`
+- Prettier config: `.prettierrc.json`
+
+Commands:
+```bash
+npm run lint      # Lint .ts and template .html files
+npm run format    # Format using Prettier
+```
+
+## Routing
+
+- `''` → `DashboardComponent`
+- `'person/:id'` → `PersonDetailComponent`
+
+Configured in `src/app/app-routing.module.ts`.
+
+## Versions
+
+- Angular 15
+- RxJS 7
+- TypeScript 4.9
+
+## Project Structure Highlights
+
+- `src/app/models/person.ts` – Type definitions for `Person`, `PiiRecord`, and `DataSources`.
+- `src/app/services/pii.service.ts` – Data loading and caching.
+- `src/app/utils/stats.ts` – Shared calculations and helpers.
+- `src/app/pages/...` – Feature components (dashboard, detail) and their styles/templates.
+
+## Notes
+
+- The app reads from `src/assets/piis.json`. Ensure this file exists and matches the `Person` model shape.
+- Service-side caching keeps the UI snappy while navigating between list and detail views.

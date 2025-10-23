@@ -1,0 +1,60 @@
+<div class="dashboard">
+  <h1>Personal Data Dashboard</h1>
+
+  <section class="controls">
+    <div>
+      <label>
+        Search by name:
+        <input
+          type="text"
+          [(ngModel)]="search"
+          (input)="onSearchChange()"
+          placeholder="e.g. Alex"
+        />
+      </label>
+      <button (click)="clearFilters()">Clear</button>
+    </div>
+
+    <div class="filters">
+      <div><strong>Filter by PII type:</strong></div>
+      <div class="filter-list">
+        <label *ngFor="let type of availableTypes">
+          <input
+            type="checkbox"
+            [checked]="selectedTypes.includes(type)"
+            (change)="onTypeChange(type, $event)"
+          />
+          {{ type }}
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div><strong>Total persons:</strong> {{ totalPersons }}</div>
+    <div><strong>Total PII items detected:</strong> {{ totalPiiItems }}</div>
+    <div><strong>Average data sources per person:</strong> {{ avgDataSourcesPerPerson }}</div>
+  </section>
+
+  <section class="list">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>PII Types</th>
+          <th>Data Sources Count</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of filtered">
+          <td>{{ p.name }}</td>
+          <td>{{ displayPiiTypes(p) }}</td>
+          <td>{{ countDataSources(p) }}</td>
+          <td><a class="view-link" [routerLink]="['/person', p.id]">View</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <div *ngIf="filtered.length === 0">No results.</div>
+  </section>
+</div>

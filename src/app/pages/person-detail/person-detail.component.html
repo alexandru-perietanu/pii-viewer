@@ -1,0 +1,53 @@
+<div class="person-detail" *ngIf="!notFound; else notFoundTpl">
+  <button (click)="back()">Back</button>
+  <h1>Person Detail</h1>
+  <h2>{{ person?.name }}</h2>
+
+  <section class="pii" *ngIf="person">
+    <h3>PII</h3>
+    <div *ngIf="hasPii(person); else noPii">
+      <div *ngFor="let k of person.pii | keyvalue" class="pii-group">
+        <h4>{{ k.key }}</h4>
+        <ul>
+          <li *ngFor="let value of k.value">{{ value }}</li>
+        </ul>
+      </div>
+    </div>
+    <ng-template #noPii>No PII found.</ng-template>
+  </section>
+
+  <section class="data-sources" *ngIf="person">
+    <h3>Data Sources</h3>
+    <div class="ds-group">
+      <h4>Documents ({{ person.dataSources.documents.length }})</h4>
+      <ul>
+        <li *ngFor="let d of person.dataSources.documents">{{ d }}</li>
+      </ul>
+    </div>
+    <div class="ds-group">
+      <h4>Databases ({{ person.dataSources.databases.length }})</h4>
+      <ul>
+        <li *ngFor="let d of person.dataSources.databases">{{ d }}</li>
+      </ul>
+    </div>
+    <div class="ds-group">
+      <h4>Emails ({{ person.dataSources.emails.length }})</h4>
+      <ul>
+        <li *ngFor="let d of person.dataSources.emails">{{ d }}</li>
+      </ul>
+    </div>
+    <div class="ds-group">
+      <h4>Chats ({{ person.dataSources.chats.length }})</h4>
+      <ul>
+        <li *ngFor="let d of person.dataSources.chats">{{ d }}</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<ng-template #notFoundTpl>
+  <div>
+    <button (click)="back()">Back</button>
+    <p>Person not found.</p>
+  </div>
+</ng-template>
