@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { PiiService } from '../../services/pii.service';
 import { Person, PiiRecord } from '../../models/person';
 import {
@@ -25,9 +26,25 @@ export class DashboardComponent implements OnInit {
   totalPiiItems = 0;
   avgDataSourcesPerPerson = 0;
 
-  constructor(private pii: PiiService) {}
+  constructor(private pii: PiiService, private route: ActivatedRoute, private router: Router) {}
 
   ngOnInit(): void {
+    // React to URL filter changes
+    this.route.queryParamMap.subscribe((params) => {
+      const q = params.get('q') || '';
+      const repeated = params.getAll('type');
+      const csv = params.get('types');
+      const nextTypes = repeated.length ? repeated : (csv ? csv.split(',').filter(Boolean) : []);
+
+      const typesChanged = !this.arraysEqual(new Set(this.selectedTypes), new Set(nextTypes));
+      const searchChanged = this.search !== q;
+      if (typesChanged || searchChanged) {
+        this.search = q;
+        this.selectedTypes = nextTypes;
+        if (this.persons.length) this.applyFilters();
+      }
+    });
+
     this.pii.getPersons().subscribe((list) => {
       this.persons = list;
       this.totalPersons = list.length;
@@ -35,6 +52,12 @@ export class DashboardComponent implements OnInit {
       this.updateStats(list);
       this.applyFilters();
     });
+  }
+
+  private arraysEqual(a: Set<string>, b: Set<string>): boolean {
+    if (a.size !== b.size) return false;
+    for (const val of a) if (!b.has(val)) return false;
+    return true;
   }
 
   updateStats(list: Person[]): void {
@@ -56,15 +79,20 @@ export class DashboardComponent implements OnInit {
   }
 
   onSearchChange(): void {
+    this.updateQueryParams();
     this.applyFilters();
   }
 
   toggleType(type: string, checked: boolean): void {
     if (checked) {
-      if (!this.selectedTypes.includes(type)) this.selectedTypes.push(type);
+      // Create a new array to avoid in-place mutation issues
+      const next = new Set(this.selectedTypes);
+      next.add(type);
+      this.selectedTypes = Array.from(next);
     } else {
       this.selectedTypes = this.selectedTypes.filter((t) => t !== type);
     }
+    this.updateQueryParams();
     this.applyFilters();
   }
 
@@ -77,7 +105,25 @@ export class DashboardComponent implements OnInit {
   clearFilters(): void {
     this.search = '';
     this.selectedTypes = [];
+    this.updateQueryParams();
     this.applyFilters();
+  }
+
+  private updateQueryParams(): void {
+    const trimmed = this.search.trim();
+    // Build a fresh params object without nulls so we fully replace the current query string
+    const next: any = {};
+    if (trimmed) next.q = trimmed;
+    if (this.selectedTypes.length) {
+      const uniqueSorted = Array.from(new Set(this.selectedTypes)).sort();
+      next.type = uniqueSorted;
+    }
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: next,
+      // No queryParamsHandling: replace the entire set to avoid stale keys
+      replaceUrl: true,
+    });
   }
 
   private applyFilters(): void {

@@ -85,6 +85,27 @@ npm run format    # Format using Prettier
 
 Configured in `src/app/app-routing.module.ts`.
 
+### Query parameters (filter retention and sharing)
+
+The dashboard encodes filters in the URL so they persist across navigation and can be shared/bookmarked.
+
+- **`q`**: search term for person name.
+- **`type`**: repeated param for selected PII types.
+
+Examples:
+
+```text
+/?q=alex&type=email&type=ssn
+/?type=credit_card
+/?q=
+```
+
+Notes:
+
+- The app listens to `queryParamMap` in `dashboard.component.ts` and applies filters on change.
+- When filters change, the component replaces the entire query string with a fresh set (no stale keys).
+- Navigating to a person and back via the browser back button or the page "Back" (uses `Location.back()`) restores the previous dashboard URL and filters.
+
 ## Versions
 
 - Angular 15

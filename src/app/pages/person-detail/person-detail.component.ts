@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PiiService } from '../../services/pii.service';
 import { Person } from '../../models/person';
@@ -16,6 +17,7 @@ export class PersonDetailComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private pii: PiiService,
+    private location: Location,
   ) {}
 
   ngOnInit(): void {
@@ -35,7 +37,7 @@ export class PersonDetailComponent implements OnInit {
   }
 
   back(): void {
-    this.router.navigate(['/']);
+    this.location.back();
   }
 
   hasPii(person: Person | undefined | null): boolean {
